@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LendSpring × Circle — MSCA Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #050a14;
+      --bg2:       #0a1220;
+      --surface:   #0d1626;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(0,102,255,0.3);
+      --blue:      #0066ff;
+      --blue-glow: rgba(0,102,255,0.15);
+      --green:     #00d68f;
+      --green-dim: rgba(0,214,143,0.12);
+      --amber:     #f59e0b;
+      --amber-dim: rgba(245,158,11,0.12);
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --dim:       #334155;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,102,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,102,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(5,10,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+    }
+
+    .nav-brand {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
+    }
+
+    .nav-brand .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 4px 14px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .nav-links a.active { color: var(--blue); }
+
+    /* ── LAYOUT ── */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 2rem 80px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-head);
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    p { color: #94a3b8; max-width: 65ch; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 0 32px var(--blue-glow);
+    }
+
+    /* Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ══════════════════════════════════════
+       SECTION 1 — OVERVIEW
+    ══════════════════════════════════════ */
+    #overview {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 120px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-dim);
+      border: 1px solid rgba(0,214,143,0.2);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    h1.hero {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+
+    h1.hero .accent {
+      background: linear-gradient(135deg, #0066ff, #00aaff, #00d68f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: #94a3b8;
+      max-width: 52ch;
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .benefit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .benefit-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--blue-glow), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .benefit-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .benefit-card:hover::before { opacity: 1; }
+
+    .benefit-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--blue-glow);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+
+    .benefit-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-family: var(--font-head);
+    }
+
+    .benefit-card p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: none;
+    }
+
+    /* ══════════════════════════════════════
+       SECTION 2 — PROBLEM
+    ══════════════════════════════════════ */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+    .pain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pain-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid #ef4444;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .pain-list li .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Flow diagram */
+    .flow-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-node {
+      width: 100%;
+      max-width: 240px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      position: relative;
+    }
+
+    .flow-node.bad { border-color: rgba(239,68,68,0.4); }
+    .flow-node.good { border-color: rgba(0,214,143,0.4); color: var(--green); }
+    .flow-node.neutral { border-color: var(--border2); color: #60a5fa; }
+
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      gap: 2px;
+    }
+
+    .flow-arrow .line {
+      width: 1px;
+      height: 20px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+    }
+
+    .flow-arrow .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* ══════════════════════════════════════
+       SECTION 3 — SOLUTION
+    ══════════════════════════════════════ */
+    .spec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 32px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .tag-blue { color: #60a5fa; border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.05); }
+    .tag-green { color: var(--green); border-color: rgba(0,214,143,0.3); background: var(--green-dim); }
+    .tag-amber { color: var(--amber); border-color: rgba(245,158,11,0.3); background: var(--amber-dim); }
+    .tag-purple { color: #c084fc; border-color: rgba(192,132,252,0.3); background: rgba(192,132,252,0.05); }
+
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) { .solution-grid { grid-template-columns: 1fr; } }
+
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.3s;
+    }
+
+    .spec-card:hover { border-color: var(--border2); }
+
+    .spec-card .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .spec-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .spec-card p { font-size: 13px; color: var(--muted); max-width: none; }
+
+    /* ══════════════════════════════════════
+       SECTION 4 — MIGRATION PLAN
+    ══════════════════════════════════════ */
+    .phase-container {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+
+    @media (max-width: 700px) { .phase-container { grid-template-columns: 1fr; } }
+
+    .phase-connector {
+      display: none;
+    }
+
+    @media (min-width: 701px) {
+      .phase-connector {
+        display: block;
+        position: absolute;
+        top: 28px;
+        left: calc(33.3% + 10px);
+        right: calc(33.3% + 10px);
+        height: 1px;
+        background: linear-gradient(90deg, var(--border2), var(--border2));
+        z-index: 0;
+      }
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .phase-card.active {
+      border-color: var(--border2);
+      box-shadow: 0 0 32px var(--blue-glow);
+    }
+
+    .phase-num {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .phase-num.done { background: var(--green); color: #000; box-shadow: 0 0 16px rgba(0,214,143,0.4); }
+    .phase-num.next { background: var(--blue); color: #fff; box-shadow: 0 0 16px rgba(0,102,255,0.4); }
+    .phase-num.future { background: var(--dim); color: var(--muted); }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+
+    .badge-done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,214,143,0.25); }
+    .badge-next { background: rgba(0,102,255,0.1); color: #60a5fa; border: 1px solid rgba(0,102,255,0.25); }
+    .badge-future { background: rgba(100,116,139,0.1); color: var(--muted); border: 1px solid rgba(100,116,139,0.2); }
+
+    .phase-card h3 { font-size: 17px; margin-bottom: 10px; }
+
+    .phase-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .phase-list li {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .phase-list li::before {
+      content: '→';
+      color: var(--blue);
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+
+    /* ══════════════════════════════════════
+       SECTION 5 — POC RESULTS
+    ══════════════════════════════════════ */
+    .poc-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-dim);
+      border: 1px solid rgba(0,214,143,0.25);
+      border-radius: 6px;
+      padding: 6px 14px;
+    }
+
+    .verified-badge::before {
+      content: '✓';
+      font-weight: 700;
+    }
+
+    .poc-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .poc-timeline::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--blue), var(--green));
+      opacity: 0.3;
+    }
+
+    .poc-step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      position: relative;
+    }
+
+    .step-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(0,214,143,0.2);
+      z-index: 1;
+    }
+
+    .step-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      transition: border-color 0.3s;
+    }
+
+    .step-content:hover { border-color: rgba(0,214,143,0.3); }
+
+    .step-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hash-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #60a5fa;
+      position: relative;
+      cursor: default;
+    }
+
+    .hash-chip .full-hash {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      background: #1e293b;
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .hash-chip:hover .full-hash { display: block; }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .copy-btn.copied { color: var(--green); }
+
+    .etherscan-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid rgba(0,102,255,0.2);
+      border-radius: 6px;
+      background: rgba(0,102,255,0.05);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .etherscan-link:hover { border-color: rgba(0,102,255,0.4); background: rgba(0,102,255,0.1); }
+
+    .error-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #f87171;
+    }
+
+    .success-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-dim);
+      border: 1px solid rgba(0,214,143,0.2);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    /* ══════════════════════════════════════
+       SECTION 6 — API OVERVIEW
+    ══════════════════════════════════════ */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .api-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .api-card:hover {
+      border-color: var(--border2);
+      box-shadow: 0 0 24px var(--blue-glow);
+    }
+
+    .api-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .method-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .method-post { background: rgba(0,214,143,0.15); color: var(--green); }
+    .method-get  { background: rgba(0,102,255,0.15); color: #60a5fa; }
+
+    .api-card-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
+    .api-card-desc  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .api-code {
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.8;
+      color: #94a3b8;
+      background: var(--bg);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .api-code .kw  { color: #c084fc; }
+    .api-code .str { color: #86efac; }
+    .api-code .key { color: #93c5fd; }
+    .api-code .val { color: #fcd34d; }
+    .api-code .url { color: #60a5fa; }
+    .api-code .com { color: #475569; }
+
+    /* ══════════════════════════════════════
+       SECTION 7 — BUSINESS VALUE
+    ══════════════════════════════════════ */
+    .comparison-table {
+      width: 100%;
+      margin-top: 40px;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .comparison-table th {
+      background: var(--bg2);
+      padding: 14px 20px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-table th:nth-child(2) { color: #f87171; }
+    .comparison-table th:nth-child(3) { color: var(--green); }
+
+    .comparison-table td {
+      padding: 14px 20px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .comparison-table tr:last-child td { border-bottom: none; }
+    .comparison-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+    .comparison-table td:first-child {
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .comparison-table td:nth-child(2) { color: #f87171; }
+    .comparison-table td:nth-child(3) { color: var(--green); }
+
+    .win { color: var(--green) !important; }
+    .lose { color: #f87171 !important; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .section-divider hr {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
+
+    /* Responsive nav */
+    @media (max-width: 800px) {
+      .nav-links { display: none; }
+      nav { padding: 0 1.5rem; }
+      section { padding: 80px 1.5rem 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════ NAV ════════ -->
+<nav>
+  <div class="nav-brand">
+    <div class="dot"></div>
+    LendSpring <span style="color:var(--muted);margin:0 4px">×</span> Circle
+  </div>
+  <ul class="nav-links">
+    <li><a href="#overview"  class="nav-link">Overview</a></li>
+    <li><a href="#problem"   class="nav-link">Problem</a></li>
+    <li><a href="#solution"  class="nav-link">Solution</a></li>
+    <li><a href="#migration" class="nav-link">Migration</a></li>
+    <li><a href="#poc"       class="nav-link">Live POC</a></li>
+    <li><a href="#api"       class="nav-link">API</a></li>
+    <li><a href="#value"     class="nav-link">Value</a></li>
+  </ul>
+</nav>
+
+<!-- ════════ SECTION 1: OVERVIEW ════════ -->
+<section id="overview">
+  <div class="reveal">
+    <div class="hero-eyebrow">POC Complete — ETH Sepolia Testnet</div>
+    <h1 class="hero">Upgrading LendSpring<br>to <span class="accent">Circle MSCA</span></h1>
+    <p class="hero-sub">
+      Replace fragmented EOA flows and a centralized treasury with programmable
+      smart accounts — giving LendSpring and its users self-custody, composability,
+      and on-chain automation.
+    </p>
+  </div>
+
+  <div class="benefit-grid reveal" style="transition-delay:0.15s">
+    <div class="benefit-card">
+      <div class="benefit-icon">⚙️</div>
+      <h3>Programmable Logic</h3>
+      <p>Automate multi-step DeFi workflows — approve, deposit, rebalance — in a single user operation. No more manual multi-tx UX.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🔐</div>
+      <h3>Self-Custody</h3>
+      <p>Ownership transfers directly to the user's EOA. Circle holds zero residual control. Users keep their keys.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">📐</div>
+      <h3>ERC-4337 / ERC-6900</h3>
+      <p>Account abstraction + modular plugin architecture. Extend the wallet with custom validation, session keys, or gas sponsorship at any time.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 2: PROBLEM ════════ -->
+<section id="problem">
+  <div class="reveal">
+    <div class="section-label">02 — Current State</div>
+    <h2>The Problem with<br>LendSpring Today</h2>
+    <p>Every user interaction requires manual steps, multiple transactions, and trust in a centralized treasury — creating friction, risk, and missed yield opportunity.</p>
+  </div>
+
+  <div class="two-col" style="margin-top:40px">
+    <div class="reveal" style="transition-delay:0.1s">
+      <h3 style="margin-bottom:16px;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-family:var(--font-mono)">Pain Points</h3>
+      <ul class="pain-list">
+        <li><span class="icon">🔗</span>Users connect EOAs with no programmability — every action is manual</li>
+        <li><span class="icon">✍️</span>Token approvals require a separate transaction before every deposit</li>
+        <li><span class="icon">🔁</span>Multi-step workflows (approve → deposit → stake) mean 3–5 signatures per session</li>
+        <li><span class="icon">🏦</span>All user funds flow to a single centralized treasury wallet with no on-chain access controls</li>
+        <li><span class="icon">⛽</span>Users pay gas on every step — no sponsorship, no batching</li>
+        <li><span class="icon">🚫</span>No on-chain programmability — no conditional logic, automation, or module extensions</li>
+      </ul>
+    </div>
+
+    <div class="reveal" style="transition-delay:0.2s">
+      <h3 style="margin-bottom:16px;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-family:var(--font-mono)">Current Flow</h3>
+      <div class="flow-diagram">
+        <div class="flow-node bad">👤 User EOA</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">tx 1: approve()</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node bad">✍️ Manual ERC-20 Approve</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">tx 2: deposit()</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node neutral">📄 LendSpring Contract</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">sweep funds</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node bad">🏦 Centralized Treasury EOA</div>
+        <div style="margin-top:16px;font-size:11px;color:#ef4444;font-family:var(--font-mono);text-align:center">
+          ⚠ single point of failure · no on-chain controls
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 3: SOLUTION ════════ -->
+<section id="solution">
+  <div class="reveal">
+    <div class="section-label">03 — The Fix</div>
+    <h2>Circle MSCA:<br>What It Is &amp; How It Fits</h2>
+    <p>A Modular Smart Contract Account (MSCA) is a programmable on-chain wallet that replaces both the user's EOA and LendSpring's treasury — giving every participant full self-custody with Circle-managed infrastructure during onboarding.</p>
+
+    <div class="spec-tags">
+      <span class="tag tag-blue">ERC-4337 Account Abstraction</span>
+      <span class="tag tag-green">ERC-6900 Modular Plugins</span>
+      <span class="tag tag-amber">Circle Programmable Wallets API</span>
+      <span class="tag tag-purple">Self-Custody via Ownership Transfer</span>
+    </div>
+  </div>
+
+  <div class="two-col reveal" style="transition-delay:0.1s">
+    <div>
+      <h3 style="margin-bottom:16px;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-family:var(--font-mono)">Upgraded Flow</h3>
+      <div class="flow-diagram">
+        <div class="flow-node good">🧩 User MSCA</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">single userOp: approve + deposit</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node good">⚙️ Auto Module Logic</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">execute()</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node neutral">📄 LendSpring Contract</div>
+        <div class="flow-arrow">
+          <div class="line"></div>
+          <div class="label">controlled sweep</div>
+          <div class="line"></div>
+        </div>
+        <div class="flow-node good">🔐 Programmable Treasury MSCA</div>
+        <div style="margin-top:16px;font-size:11px;color:var(--green);font-family:var(--font-mono);text-align:center">
+          ✓ multi-sig · access controls · auditable on-chain
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="spec-card">
+        <div class="label">ERC-4337</div>
+        <h3>Account Abstraction</h3>
+        <p>Bundle approve + deposit into a single UserOperation. One signature, one gas payment, zero friction for end users.</p>
+      </div>
+      <div class="spec-card">
+        <div class="label">ERC-6900</div>
+        <h3>Modular Plugins</h3>
+        <p>Extend wallet behavior post-deployment — add session keys, spending limits, or automation modules without migrating accounts.</p>
+      </div>
+      <div class="spec-card">
+        <div class="label">Circle API</div>
+        <h3>Developer-Controlled Bootstrap</h3>
+        <p>Circle manages the key during onboarding. Ownership transfers to the user's EOA the moment they're ready — fully verified on-chain.</p>
+      </div>
+      <div class="spec-card">
+        <div class="label">Ownership</div>
+        <h3>Transferable &amp; Non-Custodial</h3>
+        <p><code style="font-family:var(--font-mono);font-size:12px;color:#c084fc">transferNativeOwnership(address)</code> hands complete control to any EOA. Circle retains zero signing authority after handoff.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 4: MIGRATION ════════ -->
+<section id="migration">
+  <div class="reveal">
+    <div class="section-label">04 — Rollout Strategy</div>
+    <h2>Three-Phase<br>Migration Plan</h2>
+    <p>Zero disruption to existing users. Each phase ships independently and is fully reversible before the next phase begins.</p>
+  </div>
+
+  <div class="phase-container reveal" style="transition-delay:0.1s">
+    <div class="phase-connector"></div>
+
+    <div class="phase-card active">
+      <div class="phase-num done">✓</div>
+      <div class="phase-badge badge-done">● Live — POC Complete</div>
+      <h3>Phase 1 — Pilot</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:0">New users only. Zero migration required.</p>
+      <ul class="phase-list">
+        <li>All new signups receive an MSCA by default</li>
+        <li>Developer-controlled keys via Circle Programmable Wallets API</li>
+        <li>Ownership transfer to user EOA on demand</li>
+        <li>Testnet validated — POC confirmed on ETH-Sepolia</li>
+        <li>Existing users unaffected — legacy paths remain live</li>
+      </ul>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-num next">2</div>
+      <div class="phase-badge badge-next">◆ Next</div>
+      <h3>Phase 2 — Optional Migration</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:0">Existing users migrate at their own pace.</p>
+      <ul class="phase-list">
+        <li>Self-service migration UI in the LendSpring app</li>
+        <li>EOA → MSCA ownership transfer flow</li>
+        <li>Asset migration tooling (balances + positions)</li>
+        <li>Parallel operation — EOA and MSCA paths coexist</li>
+        <li>Incentive program to encourage migration</li>
+      </ul>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-num future">3</div>
+      <div class="phase-badge badge-future">○ Future</div>
+      <h3>Phase 3 — Full Parity</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:0">Deprecate legacy paths. MSCA-native everywhere.</p>
+      <ul class="phase-list">
+        <li>All treasury operations via MSCA modules</li>
+        <li>Gas sponsorship enabled via ERC-4337 Paymaster</li>
+        <li>Deprecate legacy EOA account paths</li>
+        <li>Advanced module extensions (session keys, limits)</li>
+        <li>Mainnet deployment across supported EVM chains</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 5: POC RESULTS ════════ -->
+<section id="poc">
+  <div class="reveal">
+    <div class="section-label">05 — On-Chain Proof</div>
+    <h2>Live POC Results</h2>
+    <div class="poc-header">
+      <p style="max-width:50ch;margin-bottom:0">Full end-to-end flow executed and verified on Ethereum Sepolia Testnet.</p>
+      <span class="verified-badge">Verified on Sepolia Testnet</span>
+    </div>
+  </div>
+
+  <div class="poc-timeline reveal" style="transition-delay:0.1s">
+
+    <!-- Step 1 -->
+    <div class="poc-step">
+      <div class="step-dot">1</div>
+      <div class="step-content">
+        <div class="step-title">MSCA Wallet Created</div>
+        <div class="step-meta">
+          <span class="success-chip">✓ accountType: SCA</span>
+          <span class="hash-chip">
+            Wallet: 633c9a2e...9df8
+            <div class="full-hash">633c9a2e-4f20-5b27-bc8f-09f358d49df8</div>
+            <button class="copy-btn" onclick="copyText('633c9a2e-4f20-5b27-bc8f-09f358d49df8', this)">⎘</button>
+          </span>
+        </div>
+        <div style="margin-top:8px" class="step-meta">
+          <span style="font-size:12px;color:var(--muted);font-family:var(--font-mono)">Address:</span>
+          <span class="hash-chip">
+            0x59d9...8ab
+            <div class="full-hash">0x59d91c11ed26cf9d39734300aa738f6a704d28ab</div>
+            <button class="copy-btn" onclick="copyText('0x59d91c11ed26cf9d39734300aa738f6a704d28ab', this)">⎘</button>
+          </span>
+          <a class="etherscan-link" href="https://sepolia.etherscan.io/address/0x59d91c11ed26cf9d39734300aa738f6a704d28ab" target="_blank">
+            ↗ Etherscan
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="poc-step">
+      <div class="step-dot">2</div>
+      <div class="step-content">
+        <div class="step-title">USDC Transfer via Circle API — Triggers On-Chain Deployment</div>
+        <div class="step-meta">
+          <span class="success-chip">✓ 0.01 USDC sent</span>
+          <span class="success-chip">✓ MSCA deployed on-chain</span>
+          <span style="font-size:12px;color:var(--muted);font-family:var(--font-mono)">ETH-SEPOLIA · USDC ERC-20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="poc-step">
+      <div class="step-dot">3</div>
+      <div class="step-content">
+        <div class="step-title">Ownership Transferred to External EOA</div>
+        <div class="step-meta">
+          <span class="success-chip">✓ transferNativeOwnership()</span>
+        </div>
+        <div style="margin-top:8px" class="step-meta">
+          <span class="hash-chip">
+            0xaecb...ce9
+            <div class="full-hash">0xaecb925fe6c88c13e7a26144089803a9846773db18d49ac5d953783ae2adace9</div>
+            <button class="copy-btn" onclick="copyText('0xaecb925fe6c88c13e7a26144089803a9846773db18d49ac5d953783ae2adace9', this)">⎘</button>
+          </span>
+          <a class="etherscan-link" href="https://sepolia.etherscan.io/tx/0xaecb925fe6c88c13e7a26144089803a9846773db18d49ac5d953783ae2adace9" target="_blank">
+            ↗ Etherscan
+          </a>
+        </div>
+        <div style="margin-top:8px" class="step-meta">
+          <span style="font-size:12px;color:var(--muted);font-family:var(--font-mono)">New Owner:</span>
+          <span class="hash-chip">
+            0x1a9F...de3
+            <div class="full-hash">0x1a9F7D15Aa08e2436b58dfb7A8105a5926Ec8de3</div>
+            <button class="copy-btn" onclick="copyText('0x1a9F7D15Aa08e2436b58dfb7A8105a5926Ec8de3', this)">⎘</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="poc-step">
+      <div class="step-dot">4</div>
+      <div class="step-content">
+        <div class="step-title">EOA Control Verified via Foundry <code style="font-family:var(--font-mono);font-size:12px;color:#c084fc">cast send</code></div>
+        <div class="step-meta">
+          <span class="success-chip">✓ execute() succeeded</span>
+          <span style="font-size:12px;color:var(--muted);font-family:var(--font-mono)">gas: 79,037</span>
+        </div>
+        <div style="margin-top:8px" class="step-meta">
+          <span class="hash-chip">
+            0x87f6...4da
+            <div class="full-hash">0x87f63084544d391ba2e92317517dc75f645b3df21808a5cc20559aabfe74f4da</div>
+            <button class="copy-btn" onclick="copyText('0x87f63084544d391ba2e92317517dc75f645b3df21808a5cc20559aabfe74f4da', this)">⎘</button>
+          </span>
+          <a class="etherscan-link" href="https://sepolia.etherscan.io/tx/0x87f63084544d391ba2e92317517dc75f645b3df21808a5cc20559aabfe74f4da" target="_blank">
+            ↗ Etherscan
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="poc-step">
+      <div class="step-dot" style="border-color:#f87171;color:#f87171;box-shadow:0 0 12px rgba(248,113,113,0.2)">5</div>
+      <div class="step-content" style="border-color:rgba(248,113,113,0.2)">
+        <div class="step-title">Circle API Rejected — Zero Residual Control Confirmed</div>
+        <div class="step-meta">
+          <span class="error-chip">✗ code 155512</span>
+          <span style="font-size:12px;color:var(--muted);max-width:none">"SCA wallet without owner wallet" — Circle key has no authority</span>
+        </div>
+        <div style="margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:11px;color:#f87171">
+          {"code":155512,"message":"The owner of the SCA wallet can not be found in the system, the ownership is transferred to an external wallet."}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 6: API OVERVIEW ════════ -->
+<section id="api">
+  <div class="reveal">
+    <div class="section-label">06 — Integration Surface</div>
+    <h2>API Overview</h2>
+    <p>Four endpoints cover the entire MSCA lifecycle — from account creation through ownership handoff and daily operations.</p>
+  </div>
+
+  <div class="api-grid reveal" style="transition-delay:0.1s">
+
+    <div class="api-card">
+      <div class="api-card-header">
+        <span class="method-badge method-post">POST</span>
+        <div>
+          <div class="api-card-title">Smart Account Creation</div>
+          <div class="api-card-desc">Create MSCA wallet on any supported EVM chain</div>
+        </div>
+      </div>
+      <pre class="api-code"><span class="url">POST /v1/w3s/developer/wallets</span>
+
+<span class="kw">{</span>
+  <span class="key">"accountType"</span>: <span class="str">"SCA"</span>,
+  <span class="key">"blockchains"</span>: [<span class="str">"ETH-SEPOLIA"</span>],
+  <span class="key">"walletSetId"</span>: <span class="str">"&lt;id&gt;"</span>,
+  <span class="key">"entitySecretCiphertext"</span>: <span class="str">"&lt;ct&gt;"</span>
+<span class="kw">}</span></pre>
+    </div>
+
+    <div class="api-card">
+      <div class="api-card-header">
+        <span class="method-badge method-post">POST</span>
+        <div>
+          <div class="api-card-title">Transaction Signing</div>
+          <div class="api-card-desc">Transfer tokens — also triggers on-chain deployment</div>
+        </div>
+      </div>
+      <pre class="api-code"><span class="url">POST /v1/w3s/developer/transactions/transfer</span>
+
+<span class="kw">{</span>
+  <span class="key">"walletId"</span>:  <span class="str">"&lt;wallet-id&gt;"</span>,
+  <span class="key">"tokenId"</span>:   <span class="str">"&lt;usdc-token-id&gt;"</span>,
+  <span class="key">"amounts"</span>:  [<span class="str">"0.01"</span>],
+  <span class="key">"feeLevel"</span>: <span class="str">"MEDIUM"</span>
+<span class="kw">}</span></pre>
+    </div>
+
+    <div class="api-card">
+      <div class="api-card-header">
+        <span class="method-badge method-post">POST</span>
+        <div>
+          <div class="api-card-title">Ownership Change</div>
+          <div class="api-card-desc">Hand control to external EOA — irreversible</div>
+        </div>
+      </div>
+      <pre class="api-code"><span class="url">POST /v1/w3s/developer/transactions/contractExecution</span>
+
+<span class="kw">{</span>
+  <span class="key">"abiFunctionSignature"</span>:
+    <span class="str">"transferNativeOwnership(address)"</span>,
+  <span class="key">"abiParameters"</span>: [<span class="str">"&lt;owner-eoa&gt;"</span>],
+  <span class="key">"contractAddress"</span>: <span class="str">"&lt;msca-addr&gt;"</span>
+<span class="kw">}</span></pre>
+    </div>
+
+    <div class="api-card">
+      <div class="api-card-header">
+        <span class="method-badge method-get">GET</span>
+        <div>
+          <div class="api-card-title">Operational Wallet Mgmt</div>
+          <div class="api-card-desc">Balance queries and transaction status polling</div>
+        </div>
+      </div>
+      <pre class="api-code"><span class="com"># Check balance</span>
+<span class="url">GET /v1/w3s/wallets/{id}/balances</span>
+
+<span class="com"># Poll transaction state + txHash</span>
+<span class="url">GET /v1/w3s/transactions/{txId}</span>
+
+<span class="com"># Response includes:</span>
+<span class="com"># state: INITIATED|CONFIRMED|FAILED</span>
+<span class="com"># txHash: 0x... (on-chain hash)</span></pre>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><hr></div>
+
+<!-- ════════ SECTION 7: BUSINESS VALUE ════════ -->
+<section id="value">
+  <div class="reveal">
+    <div class="section-label">07 — Why It Matters</div>
+    <h2>Business Value<br>for LendSpring</h2>
+    <p>MSCA delivers measurable improvements across every dimension of the product experience and operational model.</p>
+  </div>
+
+  <div class="reveal" style="transition-delay:0.1s;overflow-x:auto">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>❌ Legacy EOA</th>
+          <th>✅ Circle MSCA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>User Experience</td>
+          <td>3–5 manual transactions per workflow. Wallet popups at every step.</td>
+          <td>Single UserOperation bundles approve + deposit. One signature, done.</td>
+        </tr>
+        <tr>
+          <td>Security Model</td>
+          <td>User holds a raw private key. No recovery, no access controls.</td>
+          <td>Modular validators. Session keys. Spending limits. Social recovery modules.</td>
+        </tr>
+        <tr>
+          <td>Treasury Control</td>
+          <td>Single centralized EOA. Compromised key = total loss.</td>
+          <td>Programmable MSCA with on-chain multi-sig, roles, and spending rules.</td>
+        </tr>
+        <tr>
+          <td>Gas UX</td>
+          <td>User pays gas on every transaction in ETH.</td>
+          <td>ERC-4337 Paymaster enables gas sponsorship or USDC gas payments.</td>
+        </tr>
+        <tr>
+          <td>Programmability</td>
+          <td>None. All logic lives in smart contracts the user can't extend.</td>
+          <td>ERC-6900 modules — any custom logic plugged in post-deployment.</td>
+        </tr>
+        <tr>
+          <td>Migration Risk</td>
+          <td>N/A — but any future migration from EOA is disruptive to all users.</td>
+          <td>3-phase plan. New users first. Existing users opt in. Zero forced cutover.</td>
+        </tr>
+        <tr>
+          <td>Custody Model</td>
+          <td>Either fully custodial (centralized key) or fully self-custodial (user key) — no middle ground.</td>
+          <td>Start developer-controlled for onboarding, transfer to self-custody on demand.</td>
+        </tr>
+        <tr>
+          <td>Chain Support</td>
+          <td>Any EVM, but each chain is a separate wallet and experience.</td>
+          <td>ARB, AVAX, BASE, ETH, MATIC, OP, UNICHAIN via one Circle API integration.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px" class="reveal" style="transition-delay:0.2s">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center">
+      <div style="font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--green)" data-count="80">0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">% fewer user signatures<br>per deposit workflow</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center">
+      <div style="font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--blue)" data-count="0">0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">residual Circle control<br>after ownership transfer</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center">
+      <div style="font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--amber)" data-count="3">0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">migration phases —<br>zero forced cutover</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center">
+      <div style="font-family:var(--font-head);font-size:36px;font-weight:800;color:#c084fc)" data-count="8">0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">EVM chains supported<br>via one API integration</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  LendSpring × Circle — MSCA POC · ETH Sepolia Testnet · 2026
+</footer>
+
+<script>
+  // ── Scroll spy ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // ── Reveal on scroll ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // ── Copy to clipboard ──
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+  }
+
+  // ── Counter animation ──
+  const counters = document.querySelectorAll('[data-count]');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.dataset.animated) {
+        entry.target.dataset.animated = true;
+        const target = parseInt(entry.target.dataset.count);
+        const suffix = entry.target.dataset.suffix || '';
+        let current = 0;
+        const step = Math.ceil(target / 40);
+        const interval = setInterval(() => {
+          current = Math.min(current + step, target);
+          entry.target.textContent = current + suffix;
+          if (current >= target) clearInterval(interval);
+        }, 30);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(c => counterObserver.observe(c));
+</script>
+</body>
+</html>
